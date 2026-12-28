@@ -4,6 +4,7 @@ from __future__ import annotations
 import gzip
 import json
 import math
+import os
 import re
 import threading
 import zlib
@@ -89,8 +90,14 @@ class MarketManager:
         first = not self.path.exists()
         if first:
             data = live.load_settings(single_settings_path)
-            symbol, interval, source = live.saved_market(single_settings_path)
-            rows = [dict(id='m1', symbol=symbol, interval=interval, source=source)]
+            if os.getenv('TRADER_DEFAULT_BTC_ETH_5M', '').strip().lower() in {'1', 'true', 'yes'}:
+                rows = [
+                    dict(id='m1', symbol='BTCUSDT', interval='5m', source=live.DEFAULT_SOURCE),
+                    dict(id='m2', symbol='ETHUSDT', interval='5m', source=live.DEFAULT_SOURCE),
+                ]
+            else:
+                symbol, interval, source = live.saved_market(single_settings_path)
+                rows = [dict(id='m1', symbol=symbol, interval=interval, source=source)]
         else:
             # 不把损坏的多路设置当作「首次使用」，以免回退到单路并覆盖原档。
             data = json.loads(self.path.read_text(encoding='utf-8-sig'))
