@@ -11,3 +11,7 @@ services:
         value: 3.11.11
       - key: PYTHONUNBUFFERED
         value: "1"
+      - key: TRADER_MULTI_MARKET_ENABLED
+        value: "true"
+      - key: TRADER_DEFAULT_BTC_ETH_5M
+        value: "true"
